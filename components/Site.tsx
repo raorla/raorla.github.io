@@ -173,7 +173,7 @@ export default function Site() {
 
       /* staggered reveals */
       gsap.utils.toArray<HTMLElement>('.grid, .rules, .list, .more, .jobs, .creds').forEach((g) => {
-        gsap.from(g.children, { opacity: 0, y: 40, duration: 0.9, ease: 'power3.out', stagger: 0.07, scrollTrigger: { trigger: g, start: 'top 82%' } });
+        gsap.from(g.children, { opacity: 0, y: 12, duration: 0.9, ease: 'power3.out', stagger: 0.07, clearProps: 'transform', scrollTrigger: { trigger: g, start: 'top 82%', once: true } });
       });
 
       /* mockups tell their story */
@@ -205,9 +205,9 @@ export default function Site() {
         el.addEventListener('pointermove', (e) => {
           const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
           el.style.setProperty('--mx', `${px * 100}%`); el.style.setProperty('--my', `${py * 100}%`);
-          if (!field.paused) el.style.transform = `perspective(900px) rotateY(${(px - 0.5) * 6}deg) rotateX(${(0.5 - py) * 6}deg)`;
+          if (!field.paused) gsap.to(el, { rotationY: (px - 0.5) * 6, rotationX: (0.5 - py) * 6, transformPerspective: 900, duration: 0.4, ease: 'power2.out', overwrite: 'auto' });
         });
-        el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+        el.addEventListener('pointerleave', () => { gsap.to(el, { rotationY: 0, rotationX: 0, duration: 0.5, ease: 'power2.out', overwrite: 'auto' }); });
       });
     });
 
