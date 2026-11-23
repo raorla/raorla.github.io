@@ -230,12 +230,43 @@ export default function Site() {
     const dots = document.querySelectorAll<HTMLElement>('.hero h1 .dot');
     dots.forEach((d) => d.addEventListener('click', wow));
 
+    /* custom cursor: exact dot, lagging ring (mouse and trackpad only) */
+    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const ring = document.querySelector<HTMLElement>('.cursor-ring'), cdot = document.querySelector<HTMLElement>('.cursor-dot');
+    let cx = -100, cy = -100, rx = -100, ry = -100, cursorRaf = 0;
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      cx = e.clientX; cy = e.clientY;
+      root.classList.add('cursor-on');
+      const t = e.target as Element;
+      root.classList.toggle('cursor-link', !!t.closest('a, button, summary, .product'));
+      root.classList.toggle('cursor-dot-hot', !!t.closest('.hero h1 .dot'));
+    };
+    const onDown = () => root.classList.add('cursor-down');
+    const onUp = () => root.classList.remove('cursor-down');
+    const onOut = (e: PointerEvent) => { if (!e.relatedTarget) root.classList.remove('cursor-on'); };
+    const loop = () => {
+      const k = reduce ? 1 : 0.18;
+      rx += (cx - rx) * k; ry += (cy - ry) * k;
+      if (cdot) cdot.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      if (ring) ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+      cursorRaf = requestAnimationFrame(loop);
+    };
+    if (fine && ring && cdot) {
+      root.classList.add('has-cursor');
+      addEventListener('pointermove', onMove, { passive: true });
+      addEventListener('pointerdown', onDown); addEventListener('pointerup', onUp);
+      document.addEventListener('pointerout', onOut);
+      cursorRaf = requestAnimationFrame(loop);
+    }
+
     const refresh = setTimeout(() => ScrollTrigger.refresh(), 600);
     return () => {
       clearTimeout(typerT); clearInterval(clockI); clearTimeout(refresh);
       removeEventListener('scroll', onScroll);
       langBtn.removeEventListener('click', onLang); motionBtn.removeEventListener('click', onMotion);
       dots.forEach((d) => d.removeEventListener('click', wow));
+      cancelAnimationFrame(cursorRaf); removeEventListener('pointermove', onMove); removeEventListener('pointerdown', onDown); removeEventListener('pointerup', onUp); document.removeEventListener('pointerout', onOut);
       ctx.revert(); if (lenis) { gsap.ticker.remove(raf); lenis.destroy(); }
     };
   }, []);
@@ -263,6 +294,8 @@ export default function Site() {
     <>
       <a className="skip" href="#main"><B en="Skip to content" fr="Aller au contenu" /></a>
       <CodeField approvedWord="APPROVED" />
+      <div className="cursor-ring" aria-hidden="true" />
+      <div className="cursor-dot" aria-hidden="true" />
       <div className="vignette" aria-hidden="true" />
       <div className="grain" aria-hidden="true" />
 
