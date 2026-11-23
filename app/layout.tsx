@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from 'next';
-import { Anybody, Schibsted_Grotesk, JetBrains_Mono } from 'next/font/google';
+import { Anybody, Schibsted_Grotesk, JetBrains_Mono, Caveat, Mrs_Saint_Delafield } from 'next/font/google';
 import './globals.css';
 
 const display = Anybody({ subsets: ['latin'], axes: ['wdth'], variable: '--font-display', display: 'swap' });
 const sans = Schibsted_Grotesk({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+const sign = Mrs_Saint_Delafield({ subsets: ['latin'], variable: '--font-sign', display: 'swap', weight: '400' });
+const hand = Caveat({ subsets: ['latin'], variable: '--font-hand', display: 'swap', weight: ['500', '600'] });
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap', weight: ['400', '500', '600'] });
 
 const site = 'https://raorla.github.io';
@@ -35,7 +37,7 @@ const langScript = `(function(){var l=null;try{l=localStorage.getItem('lang')}ca
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" data-lang="en" className={`${display.variable} ${sans.variable} ${mono.variable} ${hand.variable} ${sign.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: langScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />

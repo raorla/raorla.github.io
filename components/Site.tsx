@@ -86,8 +86,15 @@ export default function Site() {
     const bar = document.getElementById('top-bar')!;
     const onScroll = () => {
       bar.classList.toggle('scrolled', scrollY > 30);
+      bar.classList.toggle('past-hero', scrollY > innerHeight * 0.6);
       const p = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
       hudBar.current?.style.setProperty('--p', `${Math.round(p * 100)}%`);
+      // field opacity always follows the section under the viewport centre
+      const mid = innerHeight / 2;
+      for (const sec of document.querySelectorAll<HTMLElement>('[data-op]')) {
+        const r = sec.getBoundingClientRect();
+        if (r.top <= mid && r.bottom >= mid) { field.opacity = Number(sec.dataset.op); break; }
+      }
     };
     addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
@@ -113,7 +120,7 @@ export default function Site() {
           let s = Number(sec.dataset.stage);
           if (sec.id === 'contact' && approvedRef.current) s = 5;
           if (sec.id === 'contact') document.querySelector('.close')?.classList.add('lit');
-          gsap.to(field, { stage: s, opacity: Number(sec.dataset.op ?? 1), duration: reduce ? 0 : 1.6, ease: 'power3.inOut', overwrite: true });
+          gsap.to(field, { stage: s, duration: reduce ? 0 : 1.6, ease: 'power3.inOut', overwrite: 'auto' });
           setStep(Number(sec.dataset.step));
         };
         ScrollTrigger.create({ trigger: sec, start: 'top 55%', end: 'bottom 45%', onEnter: enter, onEnterBack: enter });
@@ -125,14 +132,37 @@ export default function Site() {
       /* hero kinetic intro + scroll stretch */
       gsap.from('.hero h1 .line', { '--w': 40, '--wg': 200, opacity: 0, yPercent: 30, duration: 1.4, ease: 'expo.out', stagger: 0.12, delay: 0.15 });
       gsap.from('.hero .reveal', { opacity: 0, y: 24, duration: 1, ease: 'power3.out', stagger: 0.08, delay: 0.7 });
-      gsap.to('.hero h1 .l1', { '--w': 150, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-      gsap.to('.hero h1 .l2', { '--w': 62, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-      gsap.to('.hero h1 .l3', { '--w': 125, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+      gsap.fromTo('.hero h1 .l1', { '--w': 100 }, { '--w': 150, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+      gsap.fromTo('.hero h1 .l2', { '--w': 100 }, { '--w': 62, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+      gsap.fromTo('.hero h1 .l3', { '--w': 100 }, { '--w': 125, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
 
       /* section titles breathe in width as they enter */
       gsap.utils.toArray<HTMLElement>('.head h2, .merge h2').forEach((h) => {
-        gsap.fromTo(h, { '--w': 52, opacity: 0.2 }, { '--w': 100, opacity: 1, ease: 'none', scrollTrigger: { trigger: h, start: 'top 92%', end: 'top 45%', scrub: true } });
+        gsap.fromTo(h, { '--w': 68 }, { '--w': 100, ease: 'none', scrollTrigger: { trigger: h, start: 'top 95%', end: 'top 40%', scrub: true } });
+        // the title rises out of a mask, once
+        gsap.fromTo(h, { clipPath: 'inset(0 0 100% 0)', y: 70 }, { clipPath: 'inset(0 0 -20% 0)', y: 0, duration: 1.15, ease: 'expo.out', clearProps: 'clipPath,transform',
+          scrollTrigger: { trigger: h, start: 'top 88%', once: true } });
       });
+
+      /* section labels decode from random symbols */
+      const GL = '<>{}[]/=;:*+#$&!?01';
+      const decode = (el: HTMLElement) => {
+        const full = el.dataset.text ?? (el.dataset.text = el.textContent ?? '');
+        const o = { p: 0 };
+        gsap.to(o, { p: 1, duration: 0.9, ease: 'power2.out', onUpdate: () => {
+          const n = Math.floor(o.p * full.length);
+          el.textContent = full.slice(0, n) + full.slice(n).replace(/[^\s·]/g, () => GL[(Math.random() * GL.length) | 0]);
+        }, onComplete: () => { el.textContent = full; } });
+      };
+      gsap.utils.toArray<HTMLElement>('.step').forEach((s) => {
+        ScrollTrigger.create({ trigger: s, start: 'top 90%', once: true, onEnter: () => s.querySelectorAll<HTMLElement>('.en, .fr').forEach(decode) });
+      });
+
+      /* intro paragraphs slide in after their title */
+      gsap.utils.toArray<HTMLElement>('.head > p:not(.step), .merge > p:not(.refused), .clocks').forEach((p) => {
+        gsap.from(p, { opacity: 0, y: 26, duration: 0.9, delay: 0.25, ease: 'power3.out', scrollTrigger: { trigger: p, start: 'top 90%', once: true } });
+      });
+      gsap.from('.merge .refused', { opacity: 0, scale: 0.9, duration: 0.6, ease: 'back.out(2)', scrollTrigger: { trigger: '.merge', start: 'top 80%', once: true } });
 
       /* key figures count up once */
       gsap.utils.toArray<HTMLElement>('.proof .count').forEach((el) => {
@@ -181,11 +211,31 @@ export default function Site() {
       });
     });
 
+    /* the amber dot: click for a shockwave, a burst and a decode */
+    const wow = (e: Event) => {
+      if (reduce) return;
+      const el = e.currentTarget as HTMLElement, r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      [['shock', 0], ['shock gold', 0.14], ['shock faint', 0.3]].forEach(([cls, d]) => {
+        const s = document.createElement('span');
+        s.className = cls as string; s.style.left = `${cx}px`; s.style.top = `${cy}px`; s.style.animationDelay = `${d}s`;
+        document.body.appendChild(s); setTimeout(() => s.remove(), 2200);
+      });
+      el.animate([{ scale: '1' }, { scale: '2.2' }, { scale: '1' }], { duration: 650, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+      gsap.timeline({ overwrite: 'auto' })
+        .to(field, { burst: 1, scramble: 1, duration: 0.32, ease: 'power3.out' })
+        .to(field, { burst: 0, duration: 1.8, ease: 'elastic.out(1, 0.5)' })
+        .to(field, { scramble: 0, duration: 1.6, ease: 'power2.in' }, '-=1.6');
+    };
+    const dots = document.querySelectorAll<HTMLElement>('.hero h1 .dot');
+    dots.forEach((d) => d.addEventListener('click', wow));
+
     const refresh = setTimeout(() => ScrollTrigger.refresh(), 600);
     return () => {
       clearTimeout(typerT); clearInterval(clockI); clearTimeout(refresh);
       removeEventListener('scroll', onScroll);
       langBtn.removeEventListener('click', onLang); motionBtn.removeEventListener('click', onMotion);
+      dots.forEach((d) => d.removeEventListener('click', wow));
       ctx.revert(); if (lenis) { gsap.ticker.remove(raf); lenis.destroy(); }
     };
   }, []);
@@ -247,9 +297,9 @@ export default function Site() {
                 <span className="line l2" aria-hidden="true">qui livrent</span>
                 <span className="line l3 accent" aria-hidden="true">vraiment<span className="dot" /></span>
               </h1>
-              <p className="who reveal"><b>Orlando Rasolofoniaina</b> · AI Engineer · Lyon</p>
+              <p className="who reveal"><span className="signature">Orlando Rasolofoniaina</span><span className="role">AI Engineer</span></p>
               <p className="typer reveal" aria-live="off"><B en="Agents that " fr="Des agents qui " /><span className="word">{word}</span></p>
-              <p className="lede reveal"><B en={<>Ten years keeping production running. Now I build LLM agents <b>whose guardrails live in code</b>, so your team can trust them with production.</>} fr={<>Dix ans à faire tourner la production. Aujourd&apos;hui, je construis des agents LLM <b>dont les garde-fous vivent dans le code</b>, pour que votre équipe puisse leur confier la prod.</>} /></p>
+              <p className="lede reveal"><B en={<>Ten years keeping production running. Now I build LLM agents <span className="hand">whose guardrails live in code<svg className="squiggle" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 9 C 38 3, 74 12, 112 7 S 182 3, 217 8" /></svg></span>, so your team can trust them with production.</>} fr={<>Dix ans à faire tourner la production. Aujourd&apos;hui, je construis des agents LLM <span className="hand">dont les garde-fous vivent dans le code<svg className="squiggle" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 9 C 38 3, 74 12, 112 7 S 182 3, 217 8" /></svg></span>, pour que votre équipe puisse leur confier la prod.</>} /></p>
               <div className="ctas reveal">
                 <a className="btn primary" href="#agents"><B en="See the agents" fr="Voir les agents" />{ARROW}</a>
                 <a className="btn ghost" href="https://github.com/raorla" target="_blank" rel="noopener">{GH}GitHub</a>
@@ -403,7 +453,7 @@ export default function Site() {
         </section>
 
         {/* WEB3 · gates */}
-        <section className="block" id="web3" data-stage="2" data-op="0.3" data-step="2">
+        <section className="block" id="web3" data-stage="2" data-op="0.24" data-step="2">
           <div className="wrap">
             <div className="head">
               <div>
@@ -421,7 +471,7 @@ export default function Site() {
         </section>
 
         {/* PRODUCTS · review */}
-        <section className="block" id="products" data-stage="3" data-op="0.4" data-step="3">
+        <section className="block" id="products" data-stage="3" data-op="0.28" data-step="3">
           <div className="wrap">
             <div className="head">
               <div>
@@ -452,7 +502,7 @@ export default function Site() {
         </section>
 
         {/* EXPERIENCE · PR */}
-        <section className="block" id="experience" data-stage="4" data-op="0.3" data-step="4">
+        <section className="block" id="experience" data-stage="4" data-op="0.16" data-step="4">
           <div className="wrap">
             <div className="head">
               <div>
@@ -495,7 +545,7 @@ export default function Site() {
         </section>
 
         {/* SKILLS · PR */}
-        <section className="block" id="skills" data-stage="4" data-op="0.22" data-step="4">
+        <section className="block" id="skills" data-stage="4" data-op="0.06" data-step="4">
           <div className="wrap">
             <div className="head">
               <div>
@@ -537,7 +587,7 @@ export default function Site() {
         </section>
 
         {/* CONTACT · merge */}
-        <section className="close" id="contact" data-stage="4" data-op="0.65" data-step="5">
+        <section className="close" id="contact" data-stage="4" data-op="0.5" data-step="5">
           <div className="wrap">
             <div className="merge">
               <p className={`refused${approved ? ' ok' : ''}`} role="status">
@@ -547,10 +597,16 @@ export default function Site() {
               </p>
               <h2 className="k"><B en={<>Your turn, <span className="hl">human.</span></>} fr={<>À vous, <span className="hl">l&apos;humain.</span></>} /></h2>
               <p><B en="Open to AI Engineer, Forward Deployed Engineer and Web3 roles, in Lyon or remote. Approve the run, then get in touch. LinkedIn is the fastest way to reach me." fr="Ouvert aux postes d'AI Engineer, de Forward Deployed Engineer et Web3, à Lyon ou à distance. Approuvez le run, puis écrivez-moi. LinkedIn est le moyen le plus rapide." /></p>
-              <button className="approve" type="button" aria-pressed={approved} onClick={approve}>
-                <span className="key">{CHECK}</span>
-                {approved ? <B en="Approved" fr="Approuvé" /> : <B en="Approve as a human" fr="Approuver en tant qu'humain" />}
-              </button>
+              <div className="approve-row">
+                <button className="approve" type="button" aria-pressed={approved} onClick={approve}>
+                  <span className="key">{CHECK}</span>
+                  {approved ? <B en="Approved" fr="Approuvé" /> : <B en="Approve as a human" fr="Approuver en tant qu'humain" />}
+                </button>
+                <span className={`margin-note${approved ? ' signed' : ''}`} aria-hidden="true">
+                  <svg className="note-arrow" viewBox="0 0 90 60"><path pathLength="1" d="M86 8 C 64 4, 40 14, 30 30 S 18 50, 6 52" /><path pathLength="1" d="M16 44 L 5 52 L 17 57" /></svg>
+                  <span className="note-text">{approved ? <><B en="thank you!" fr="merci !" /> <span className="sig-inline">Orlando</span></> : <B en="you sign off" fr="c'est vous qui signez" />}</span>
+                </span>
+              </div>
               <div className="contact-links">
                 <a className="btn primary" href="https://www.linkedin.com/in/orlandoras/" target="_blank" rel="noopener">{LI}<B en="Message me on LinkedIn" fr="M'écrire sur LinkedIn" /></a>
                 <a className="btn ghost" href="https://github.com/raorla" target="_blank" rel="noopener">{GH}GitHub</a>

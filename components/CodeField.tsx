@@ -13,9 +13,9 @@ const LAST = 126; // '~'
 const vertex = /* glsl */ `
 attribute vec4 aP0; attribute vec4 aP1; attribute vec4 aP2; attribute vec4 aP3; attribute vec4 aP4; attribute vec4 aP5;
 attribute float aGlyph; attribute float aRand;
-uniform float uStage; uniform float uTime; uniform float uSize; uniform float uDpr; uniform float uBurst;
+uniform float uStage; uniform float uTime; uniform float uSize; uniform float uDpr; uniform float uBurst; uniform float uScramble; uniform float uScanY;
 uniform vec2 uMouse; uniform float uMouseOn;
-varying float vLum; varying float vAcc; varying float vGlyph; varying float vHover;
+varying float vLum; varying float vAcc; varying float vGlyph; varying float vHover; varying float vScan;
 vec4 pick(float i) { return i < 0.5 ? aP0 : i < 1.5 ? aP1 : i < 2.5 ? aP2 : i < 3.5 ? aP3 : i < 4.5 ? aP4 : aP5; }
 void decode(vec4 v, out float lum, out float acc) {
   acc = v.w >= 4.0 ? 2.0 : (v.w >= 2.0 ? 1.0 : 0.0);
@@ -45,12 +45,18 @@ void main() {
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
   gl_PointSize = uSize * uDpr * (0.92 + lum * 0.22 + m * 0.9) * (10.0 / -mv.z);
-  vLum = lum; vAcc = acc; vGlyph = aGlyph; vHover = m;
+  float gly = aGlyph;
+  if (gly >= 0.0 && uScramble > aRand) gly = floor(fract(sin(aRand * 917.0 + floor(uTime * 24.0) * 13.0) * 43758.5453) * 94.0);
+  // face scan: a bright band sweeping down, with a fading trail above it
+  float dy = p.y - uScanY;
+  float band = exp(-dy * dy / 0.010) + 0.28 * exp(-max(dy, 0.0) / 0.45) * step(0.0, dy);
+  vScan = face * band * smoothstep(0.03, 0.22, lum);
+  vLum = lum; vAcc = acc; vGlyph = gly; vHover = m;
 }`;
 
 const fragment = /* glsl */ `
 uniform sampler2D uAtlas; uniform float uOpacity; uniform float uBurst;
-varying float vLum; varying float vAcc; varying float vGlyph; varying float vHover;
+varying float vLum; varying float vAcc; varying float vGlyph; varying float vHover; varying float vScan;
 void main() {
   vec2 cell = vec2(mod(vGlyph, ${COLS}.0), floor(vGlyph / ${COLS}.0));
   vec2 uv = vec2((cell.x + gl_PointCoord.x) / ${COLS}.0, 1.0 - (cell.y + gl_PointCoord.y) / ${COLS}.0);
@@ -62,7 +68,8 @@ void main() {
   if (vAcc > 1.5) col = mix(col, vec3(0.91, 0.76, 0.48), 0.9);
   else if (vAcc > 0.5) col = mix(col, vec3(1.0, 0.36, 0.21), 0.9);
   col += vHover * vec3(0.25, 0.22, 0.18);
-  float a = min(1.0, g * (0.08 + 1.25 * vLum + vHover * 0.6)) * uOpacity * (1.0 - uBurst * 0.5);
+  col = mix(col, vec3(1.0, 0.95, 0.84), clamp(vScan, 0.0, 1.0) * 0.85);
+  float a = min(1.0, g * (0.08 + 1.25 * vLum + vHover * 0.6 + vScan * 1.6)) * uOpacity * (1.0 - uBurst * 0.5);
   if (a < 0.02) discard;
   gl_FragColor = vec4(col, a);
 }`;
@@ -86,7 +93,7 @@ function makeAtlas(family: string): THREE.CanvasTexture {
   return t;
 }
 
-type Built = { geo: THREE.BufferGeometry; atlas: THREE.CanvasTexture; cell: number };
+type Built = { geo: THREE.BufferGeometry; atlas: THREE.CanvasTexture; cell: number; top: number; bottom: number };
 
 async function build(n: number, L: Layout, approvedWord: string): Promise<Built> {
   const css = getComputedStyle(document.documentElement);
@@ -115,7 +122,7 @@ async function build(n: number, L: Layout, approvedWord: string): Promise<Built>
   geo.setAttribute('aGlyph', new THREE.BufferAttribute(aGlyph, 1));
   geo.setAttribute('aRand', new THREE.BufferAttribute(aRand, 1));
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 50);
-  return { geo, atlas: makeAtlas(mono), cell: face.cell };
+  return { geo, atlas: makeAtlas(mono), cell: face.cell, top: face.top, bottom: face.bottom };
 }
 
 function Field({ built, reduce }: { built: Built; reduce: boolean }) {
@@ -123,7 +130,7 @@ function Field({ built, reduce }: { built: Built; reduce: boolean }) {
   const { camera, size, gl } = useThree();
   const uniforms = useMemo(() => ({
     uStage: { value: 0 }, uTime: { value: 0 }, uSize: { value: 11 }, uDpr: { value: gl.getPixelRatio() },
-    uBurst: { value: 0 }, uMouse: { value: new THREE.Vector2(99, 99) }, uMouseOn: { value: 0 },
+    uBurst: { value: 0 }, uScramble: { value: 0 }, uScanY: { value: -99 }, uMouse: { value: new THREE.Vector2(99, 99) }, uMouseOn: { value: 0 },
     uAtlas: { value: built.atlas }, uOpacity: { value: 1 },
   }), [built, gl]);
   const time = useRef(0);
@@ -132,8 +139,15 @@ function Field({ built, reduce }: { built: Built; reduce: boolean }) {
     if (!reduce && !field.paused) time.current += Math.min(dt, 0.05);
     u.uTime.value = time.current;
     u.uStage.value = field.stage;
-    u.uOpacity.value = field.opacity * (size.width < 760 && field.stage > 0.5 && field.stage < 4.95 ? 0.4 : 1);
+    const opTarget = field.opacity * (size.width < 760 && field.stage > 0.5 && field.stage < 4.95 ? 0.4 : 1);
+    u.uOpacity.value += (opTarget - u.uOpacity.value) * 0.06;
     u.uBurst.value = field.burst;
+    u.uScramble.value = field.scramble;
+    {
+      // 6.5 s per pass from just above the head to just below the shoulders, then a short pause
+      const span = built.top - built.bottom, cyc = (time.current % 7.5) / 6.5;
+      u.uScanY.value = reduce ? -99 : cyc <= 1 ? built.top + 0.2 - cyc * (span + 0.4) : -99;
+    }
     u.uDpr.value = gl.getPixelRatio();
     {
       const cam0 = camera as THREE.PerspectiveCamera;

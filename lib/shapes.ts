@@ -25,7 +25,7 @@ function pack(points: Pt[], n: number, rand: () => number): Float32Array {
 /* ---------- 0 · face: a monospace text grid in reading order ---------- */
 // Returns positions for the first `count` particles (one per grid cell, row by row),
 // so particle i shows glyph i of the code and the portrait reads as lines of code.
-export function faceShape(img: HTMLImageElement, n: number, L: Layout): { data: Float32Array; count: number; cell: number } {
+export function faceShape(img: HTMLImageElement, n: number, L: Layout): { data: Float32Array; count: number; cell: number; top: number; bottom: number } {
   const height = L.mobile ? 3.4 : 5.9;
   const rows = L.mobile ? 78 : 104;
   const lh = height / rows, cw = lh * 0.6;
@@ -54,22 +54,23 @@ export function faceShape(img: HTMLImageElement, n: number, L: Layout): { data: 
   }
   // particles beyond the grid park far behind the camera's view
   for (let j = k; j < n; j++) out.set([0, 0, -400, 0], j * 4);
-  return { data: out, count: k, cell: lh };
+  return { data: out, count: k, cell: lh, top: oy + (rows / 2) * lh, bottom: oy - (rows / 2) * lh };
 }
 
 /* ---------- 1 · agent graph: issue → spec → tests → gates → review → PR ✕ merge ---------- */
 export function graphShape(n: number, L: Layout): Float32Array {
   const rand = rng(22);
-  const span = L.mobile ? 3.2 : Math.min(9.5, 3.1 * L.aspect);
+  const span = L.mobile ? 3.2 : Math.min(4.6, 1.45 * L.aspect);
+  const gx = L.mobile ? 0 : Math.min(3.4, 1.65 * L.aspect);
   const nodes = 7;
   const pos = Array.from({ length: nodes }, (_, i) => {
     const t = i / (nodes - 1);
-    return [-span / 2 + t * span, Math.sin(t * Math.PI * 1.2) * (L.mobile ? 0.5 : 0.9) - 0.2] as [number, number];
+    return [gx - span / 2 + t * span, Math.sin(t * Math.PI * 1.2) * (L.mobile ? 0.5 : 0.8) + 0.4] as [number, number];
   });
   const pts: Pt[] = [];
   pos.forEach(([cx, cy], i) => {
     const last = i === nodes - 1;
-    const r = last ? 0.42 : 0.34;
+    const r = L.mobile ? (last ? 0.42 : 0.34) : (last ? 0.32 : 0.25);
     for (let k = 0; k < 900; k++) {
       const a = rand() * Math.PI * 2, rr = r * (0.82 + rand() * 0.18);
       pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, (rand() - 0.5) * 0.2, last ? 1 + RED : 0.95]);
@@ -98,7 +99,7 @@ export function graphShape(n: number, L: Layout): Float32Array {
   // ambient orbit of tokens around the pipeline
   for (let k = 0; k < 1800; k++) {
     const t = rand();
-    pts.push([-span / 2 + t * span, (rand() - 0.5) * (L.mobile ? 3 : 3.6), (rand() - 0.5) * 2, 0.12 + rand() * 0.15]);
+    pts.push([gx - span / 2 + t * span, 0.4 + (rand() - 0.5) * (L.mobile ? 3 : 2.6), (rand() - 0.5) * 2, 0.1 + rand() * 0.12]);
   }
   return pack(pts, n, rand);
 }
@@ -198,19 +199,19 @@ export function routeShape(n: number, L: Layout): Float32Array {
 /* ---------- 4 · timeline 2013 → now ---------- */
 export function timelineShape(n: number, L: Layout): Float32Array {
   const rand = rng(55);
-  const span = L.mobile ? 3.2 : Math.min(5.2, 1.6 * L.aspect);
-  const cx = L.mobile ? 0 : Math.min(3.0, 1.45 * L.aspect);
+  const span = L.mobile ? 3.2 : Math.min(3.0, 0.95 * L.aspect);
+  const cx = L.mobile ? 0 : Math.min(4.15, 2.2 * L.aspect);
   const years = [2013, 2015, 2017, 2020, 2022, 2024, 2026.9];
   const weight = [0.5, 0.7, 1.1, 0.9, 1.2, 1.6, 1.0];
   const y0 = L.mobile ? -1.2 : -1.4;
   const pts: Pt[] = [];
   for (let k = 0; k < 4200; k++) { const t = rand(); pts.push([cx - span / 2 + t * span, y0 + (rand() - 0.5) * 0.04, 0, 0.55 + t * 0.4]); }
   years.forEach((yr, i) => {
-    const x = cx - span / 2 + ((yr - 2013) / 13.9) * span, h = weight[i] * (L.mobile ? 1.4 : 2.2);
+    const x = cx - span / 2 + ((yr - 2013) / 13.9) * span, h = weight[i] * (L.mobile ? 1.4 : 1.7);
     const now = i === years.length - 1;
     for (let k = 0; k < 1300; k++) {
       const t = Math.pow(rand(), 0.8);
-      pts.push([x + (rand() - 0.5) * 0.18, y0 + t * h, (rand() - 0.5) * 0.2, now ? 0.9 + GOLD : 0.4 + t * 0.6]);
+      pts.push([x + (rand() - 0.5) * 0.14, y0 + t * h, (rand() - 0.5) * 0.2, now ? 0.75 + GOLD : 0.25 + t * 0.45]);
     }
     for (let k = 0; k < 350; k++) { const a = rand() * Math.PI * 2, r = 0.13 * Math.sqrt(rand()); pts.push([x + Math.cos(a) * r, y0 + Math.sin(a) * r, 0.2, now ? 1 + RED : 1]); }
   });
