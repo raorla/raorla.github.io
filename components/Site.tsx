@@ -493,7 +493,7 @@ export default function Site() {
                 <p className="step"><B en="Web3" fr="Web3" /></p>
                 <h2 className="k"><B en={<>Confidential, <span className="hl">by design.</span></>} fr={<>Confidentiel, <span className="hl">par conception.</span></>} /></h2>
               </div>
-              <p><B en="Every day I help developers build on iExec. Here is what I built on it myself." fr="Chaque jour, j'aide les développeurs qui construisent sur iExec. Voici ce que j'ai construit moi-même dessus." /></p>
+              <p><B en="For almost three years I helped developers build on iExec. Here is what I built on it myself." fr="Pendant près de trois ans, j'ai aidé les développeurs qui construisent sur iExec. Voici ce que j'ai construit moi-même dessus." /></p>
             </div>
             <div className="list">
               <a href="https://raorla.github.io/CRYPTOWORDLE/" target="_blank" rel="noopener"><h3 className="k">CryptoWordle</h3><p><B en="A Wordle nobody can cheat: the word stays encrypted, hints are computed on ciphertext, the pot pays out on-chain." fr="Un Wordle impossible à tricher : le mot reste chiffré, les indices sont calculés sur le chiffré, le gain est versé on-chain." /></p><span className="meta"><B en="Live · 78 tests" fr="En ligne · 78 tests" /> ↗</span></a>
@@ -546,7 +546,7 @@ export default function Site() {
             </div>
             <div className="jobs">
               {[
-                { t: '01/2024 · now', now: true, title: ['Web3 Support Engineer', 'Web3 Support Engineer'], at: 'iExec', sub: ['L2/L3 support on a confidential computing platform, international team.', "Support N2/N3 d'une plateforme de calcul confidentiel, équipe internationale."], open: true,
+                { t: '01/2024 · 11/2026', now: false, title: ['Web3 Support Engineer', 'Web3 Support Engineer'], at: 'iExec', sub: ['L2/L3 support on a confidential computing platform, international team.', "Support N2/N3 d'une plateforme de calcul confidentiel, équipe internationale."], open: true,
                   en: ['L2/L3 support for the platform and its blockchain products: REST APIs, JavaScript and TypeScript SDKs, smart contracts, developer tools.', 'Incident diagnosis on a distributed, event-driven architecture: on-chain transactions and events, off-chain services, confidential computing.', 'Support for developers and partners integrating the stack; the link between users, product and engineering.', 'API management and continuous improvement: documentation, support processes, product feedback.'],
                   fr: ['Support N2/N3 de la plateforme et des produits blockchain : APIs REST, SDK JavaScript et TypeScript, smart contracts, outils développeurs.', 'Diagnostic d\'incidents sur une architecture distribuée et événementielle : transactions et événements on-chain, services off-chain, calcul confidentiel.', 'Accompagnement des développeurs et partenaires qui intègrent la stack ; interface entre utilisateurs, produit et équipes techniques.', 'API Management et amélioration continue : documentation, processus de support, remontées produit.'] },
                 { t: '04/2022 · 12/2023', title: ['IT Systems & Cloud Engineer', 'Ingénieur systèmes et cloud'], at: 'Agicap', sub: ['The IT stack of a SaaS scale-up in hypergrowth.', "Le SI d'une scale-up SaaS en hypercroissance."],
