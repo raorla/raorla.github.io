@@ -462,7 +462,7 @@ export default function Site() {
                   <span className="tag"><B en="Customer-support agent, 7 locks" fr="Agent support client, 7 verrous" /></span>
                   <p className="desc"><B en={<>Answers from real orders and the knowledge base, and asks before refunding. When it doesn&apos;t know, it <b>hands over with the full context</b>.</>} fr={<>Répond à partir des vraies commandes et de la base de connaissances, et demande avant de rembourser. Quand il ne sait pas, il <b>passe la main avec tout le contexte</b>.</>} /></p>
                   <dl className="contract">
-                    <div className="promise"><dt><B en="Promise" fr="Promesse" /></dt><dd><B en="A timeout never refunds twice. No refund without a human." fr="Un timeout ne rembourse jamais deux fois. Aucun remboursement sans humain." /></dd></div>
+                    <div className="promise"><dt><B en="Promise" fr="Promesse" /></dt><dd><B en="A timeout never refunds twice." fr="Un timeout ne rembourse jamais deux fois." /></dd></div>
                     <div><dt><B en="Enforced by" fr="Appliquée par" /></dt><dd><B en="An idempotency key and a ledger written before every call. Refunds wait for a human." fr="Une clé d'idempotence et un registre écrit avant chaque appel. Les remboursements attendent un humain." /></dd></div>
                     <div className="proofrow"><dt><B en="Proof" fr="Preuve" /></dt><dd><b>18 tests</b> · <B en="one incident per lock" fr="un incident par verrou" /></dd></div>
                   </dl>
