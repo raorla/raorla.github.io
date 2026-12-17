@@ -373,7 +373,7 @@ export default function Site() {
             <div className="track">
               <article className="agent">
                 <div>
-                  <span className="idx">AGENT 01 / 03</span>
+                  <span className="idx">AGENT 01 / 04</span>
                   <h3 className="k">Jules</h3>
                   <span className="tag"><B en="Self-hosted AI dev team" fr="Équipe de dev IA auto-hébergée" /></span>
                   <p className="desc"><B en={<>A self-hosted team of three agents. The <b>developer</b> takes an issue from spec to pull request, tests first, then a second model reviews it. <b>DevOps</b> runs servers over SSH. <b>Security</b> audits secrets, dependencies and configuration, removes duplicates, ranks flaws by severity and tracks each one to a verified fix.</>} fr={<>Une équipe de trois agents, auto-hébergée. Le <b>développeur</b> mène une issue de la spec à la pull request, tests d&apos;abord, puis un second modèle relit. Le <b>DevOps</b> opère les serveurs en SSH. La <b>sécurité</b> audite secrets, dépendances et configuration, dédoublonne les failles, les classe par sévérité et suit chacune jusqu&apos;à sa correction vérifiée.</>} /></p>
@@ -402,7 +402,7 @@ export default function Site() {
 
               <article className="agent">
                 <div>
-                  <span className="idx">AGENT 02 / 03</span>
+                  <span className="idx">AGENT 02 / 04</span>
                   <h3 className="k">Koto</h3>
                   <span className="tag"><B en="Personal agent on Telegram" fr="Agent personnel sur Telegram" /></span>
                   <p className="desc"><B en={<>An agent that learns what you work on and what matters to you. <b>Long-term memory</b>, reminders, a morning brief, Gmail and Calendar through MCP, web tasks in a real browser, missions that run for days.</>} fr={<>Un agent qui apprend sur quoi vous travaillez et ce qui compte pour vous. <b>Mémoire longue</b>, rappels, brief du matin, Gmail et Agenda via MCP, tâches web dans un vrai navigateur, missions qui tournent des jours.</>} /></p>
@@ -431,7 +431,7 @@ export default function Site() {
 
               <article className="agent">
                 <div>
-                  <span className="idx">AGENT 03 / 03</span>
+                  <span className="idx">AGENT 03 / 04</span>
                   <h3 className="k">Swarm</h3>
                   <span className="tag"><B en="Multi-agent browser copilot" fr="Copilote multi-agents" /></span>
                   <p className="desc"><B en={<>Seven agents for one X account, inside a Chrome extension: a scout, a qualifier, a writer that drafts three variants in your voice, a <b>critic with a veto</b>, a publisher and an analyst that measures real results.</>} fr={<>Sept agents pour un compte X, dans une extension Chrome : éclaireur, trieur, rédacteur qui écrit trois variantes dans votre voix, <b>critique avec droit de veto</b>, éditeur et analyste qui mesure les vrais résultats.</>} /></p>
@@ -452,6 +452,34 @@ export default function Site() {
                     <div className="thresh"><B en="Threshold 0.75, enforced in code · pre-filled in X, you click Post" fr="Seuil 0,75, appliqué dans le code · pré-rempli dans X, c'est vous qui publiez" /></div>
                   </div>
                   <div className="mock-note"><B en="Illustration of SWARM's critic veto." fr="Illustration du veto du critique de SWARM." /></div>
+                </div>
+              </article>
+
+              <article className="agent">
+                <div>
+                  <span className="idx">AGENT 04 / 04</span>
+                  <h3 className="k">helpia</h3>
+                  <span className="tag"><B en="Customer-support agent, 7 locks" fr="Agent support client, 7 verrous" /></span>
+                  <p className="desc"><B en={<>A support agent that reads orders and the knowledge base, and asks for refunds. Seven locks in code: <b>strict schemas</b> that stop on a silent API change, stale knowledge rejected, <b>idempotency keys</b>, state saved before every call, human approval for every refund, and an <b>&ldquo;I don&apos;t know&rdquo;</b> exit that hands over with full context.</>} fr={<>Un agent support qui lit les commandes et la base de connaissances, et demande des remboursements. Sept verrous dans le code : <b>schémas stricts</b> qui stoppent sur un changement d&apos;API silencieux, connaissance périmée rejetée, <b>clés d&apos;idempotence</b>, état écrit avant chaque appel, validation humaine de chaque remboursement, et une sortie <b>« je ne sais pas »</b> qui passe la main avec tout le contexte.</>} /></p>
+                  <dl className="contract">
+                    <div className="promise"><dt><B en="Promise" fr="Promesse" /></dt><dd><B en="A timeout never refunds twice. No refund without a human." fr="Un timeout ne rembourse jamais deux fois. Aucun remboursement sans humain." /></dd></div>
+                    <div><dt><B en="Enforced by" fr="Appliquée par" /></dt><dd><B en="A key derived by the code, a ledger written before the call, and a reconciliation with the backend instead of a blind retry. Refunds wait in an approval queue." fr="Une clé dérivée par le code, un registre écrit avant l'appel, et une réconciliation avec le backend au lieu d'un nouvel essai à l'aveugle. Les remboursements attendent dans une file de validation." /></dd></div>
+                    <div className="proofrow"><dt><B en="Proof" fr="Preuve" /></dt><dd><b>18 tests</b> · <B en="one incident replay per lock" fr="un incident rejoué par verrou" /></dd></div>
+                  </dl>
+                  <div className="foot"><div className="chips"><span>Claude</span><span>Pydantic</span><span>Langfuse</span></div><a className="link" href="https://github.com/raorla/helpia" target="_blank" rel="noopener"><B en="Read the code" fr="Lire le code" /> ↗</a></div>
+                </div>
+                <div className="mock" aria-label="Example helpia refund under a network timeout">
+                  <div className="mock-bar"><span className="dots"><i /><i /><i /></span>helpia · conv_8f2a<span className="sp"><B en="refund ORD-1001" fr="remboursement ORD-1001" /></span></div>
+                  <ol className="steps">
+                    <li><i className="d">{CHECK}</i><time>00:02</time><div><b>get_order</b> <span><B en="· schema valid, data 3 s old" fr="· schéma valide, donnée de 3 s" /></span></div></li>
+                    <li className="no"><i className="d">{CROSS}</i><time>00:03</time><div><b>KB-PRICE-07</b> <span><B en="· rejected: 400 days old" fr="· rejeté : vieux de 400 jours" /></span></div></li>
+                    <li><i className="d">{CHECK}</i><time>00:05</time><div><b>request_refund</b> <span><B en="· 79.90 €, queued for a human" fr="· 79,90 €, en attente d'un humain" /></span></div></li>
+                    <li><i className="d">{CHECK}</i><time>02:14</time><div><b>approved</b> <span><B en="· ledger written, then the call" fr="· registre écrit, puis l'appel" /></span></div></li>
+                    <li className="no"><i className="d">{CROSS}</i><time>02:17</time><div><b>timeout</b> <span><B en="· marked unknown, not failed" fr="· marqué inconnu, pas en échec" /></span></div></li>
+                    <li><i className="d">{CHECK}</i><time>02:17</time><div><b>reconcile</b> <span><B en="· key found: RF-00001, no retry" fr="· clé retrouvée : RF-00001, pas de nouvel essai" /></span></div></li>
+                  </ol>
+                  <div className="await"><span className="h"><i /><B en="1 refund · 0 duplicates" fr="1 remboursement · 0 doublon" /></span><span className="c"><B en="duplicate rate 0 %" fr="taux de doublons 0 %" /></span></div>
+                  <div className="mock-note"><B en="Replay of the timeout incident from helpia's fault-injection console." fr="Rejeu de l'incident de timeout depuis la console de pannes de helpia." /></div>
                 </div>
               </article>
             </div>
